@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>FC 27: Tactical Math</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1e;--pn:#131a33;--ln:#26325c;--ac:#19e6a2;--gd:#ffd23f;--rd:#ff5d6c;--tx:#e9eefc;--mu:#93a0c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 400px at 80% -10%,#1b2a66,transparent),var(--bg);color:var(--tx);font:17px/1.55 Barlow,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1,h2,h3,.hd{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:700;margin:0}
+h1{font-size:36px;line-height:1}h1 span{color:var(--ac)}h2{font-size:30px;margin-bottom:6px}h3{font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.mute{color:var(--mu)}.snd{background:none;border:1px solid var(--ln);color:var(--mu);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:14px}
+nav{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+nav button{flex:1;min-width:92px;padding:10px 6px;border:1px solid var(--ln);background:var(--pn);color:var(--mu);border-radius:10px;font:700 19px "Barlow Condensed",sans-serif;font-style:italic;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#04201a}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:14px}
+.btn{border:0;border-radius:10px;background:var(--ac);color:#04201a;padding:12px 22px;font:700 21px "Barlow Condensed",sans-serif;font-style:italic;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--ln);color:var(--tx)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+input[type=text],textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--ln);background:#0d1328;color:var(--tx);font:17px Barlow,sans-serif}
+input[type=range]{width:100%;accent-color:var(--ac)}label{display:block;font-weight:600;margin:14px 0 5px}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center;background:#060a16;border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px}
+.sb .tm{font:700 20px "Barlow Condensed";font-style:italic}.sb small{display:block;color:var(--mu);font:14px Barlow}
+.sb .sc{font:700 46px "Barlow Condensed";font-style:italic;color:var(--gd)}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:12px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ln)}.dots i.g{background:var(--ac);border-color:var(--ac)}.dots i.m{background:var(--rd);border-color:var(--rd)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;border:1px solid var(--ln);border-radius:10px;background:#0d1328;color:var(--tx);font:600 18px Barlow,sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}.opt.ok{background:var(--ac);color:#04201a;border-color:var(--ac)}.opt.no{background:var(--rd);color:#25020a;border-color:var(--rd)}
+.fx{background:#0d1328;border-left:5px solid var(--gd);padding:10px 14px;border-radius:8px;font-weight:600;margin:10px 0;overflow-x:auto}
+.big{font:700 54px "Barlow Condensed";font-style:italic;color:var(--ac);line-height:1}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px;border:1px solid var(--ln);background:#0d1328;color:var(--tx);border-radius:8px;font:600 16px Barlow;cursor:pointer}.seg button.on{background:var(--gd);color:#241b00;border-color:var(--gd)}
+.bar{height:12px;background:#0d1328;border-radius:6px;overflow:hidden;margin:4px 0 12px}.bar b{display:block;height:100%;background:var(--ac)}
+pre{white-space:pre-wrap;background:#060a16;border:1px solid var(--ln);border-radius:10px;padding:14px;font:15px/1.5 ui-monospace,Menlo,monospace}
+@media(prefers-reduced-motion:no-preference){.pop{animation:p .3s ease-out}@keyframes p{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}}
+</style></head><body><main>
+<div class="top"><h1>FC 27: <span>Tactical Math</span></h1><button class="snd" id="snd" onclick="S.mute=!S.mute;this.textContent=S.mute?'Suara mati':'Suara nyala'">Suara nyala</button></div>
+<nav id="nav"></nav><div id="v"></div></main>
+<script>
+var T={fak:"Faktorial",perm:"Permutasi",comb:"Kombinasi"};
+var Q=[
+{k:"fak",q:"Manajer menyusun urutan 4 pemain pengganti yang masuk satu per satu. Berapa urutan yang mungkin?",o:["12","16","24","48"],a:2,e:"Semua dipakai dan urutan penting: 4! = 4×3×2×1 = 24."},
+{k:"perm",q:"Dari 5 pemain, tentukan penendang penalti pertama dan kedua. Berapa susunan yang mungkin?",o:["10","25","32","20"],a:3,e:"Pertama dan kedua adalah peran berbeda, urutan penting: P(5,2) = 5×4 = 20."},
+{k:"comb",q:"Dari 6 pemain, pilih 2 untuk menjadi duet striker tanpa posisi khusus. Berapa pilihannya?",o:["30","12","15","36"],a:2,e:"Duet tidak dibedakan urutannya: C(6,2) = 6!/(2!·4!) = 15."},
+{k:"fak",q:"Hitung nilai 7! / 5!",o:["42","35","14","2520"],a:0,e:"7!/5! = 7×6 = 42, karena 5! saling membatalkan."},
+{k:"perm",q:"Dari 8 kandidat, ditentukan peringkat 1, 2, dan 3 top scorer. Berapa susunan peringkatnya?",o:["56","336","512","24"],a:1,e:"Peringkat membuat urutan penting: P(8,3) = 8×7×6 = 336."},
+{k:"comb",q:"Dari 9 pemain cadangan, dipilih 3 untuk ikut sesi analisis video. Berapa cara memilihnya?",o:["84","504","27","729"],a:0,e:"Hanya siapa yang terpilih yang dihitung: C(9,3) = 9!/(3!·6!) = 84."}];
+var CL=["Masih bingung","Mulai paham","Paham","Siap mengajar teman"];
+var S={tab:0,name:"",qi:0,me:0,ai:0,res:[],lock:false,conf:0,r1:"",r2:"",mode:"perm",n:6,r:2,mute:false,rep:""};
+function $(i){return document.getElementById(i)}
+var AC;function sfx(t){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var f={click:[440],goal:[523,659,784],miss:[220,165]}[t];f.forEach(function(h,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=h;g.gain.value=.08;o.connect(g);g.connect(AC.destination);var s=AC.currentTime+i*.12;o.start(s);o.stop(s+.12)})}catch(e){}}
+function show(n){sfx("click");S.tab=n;draw()}
+function draw(){$("nav").innerHTML=["1 Tujuan","2 Materi","3 Matchday","4 Refleksi"].map(function(t,i){return '<button class="'+(i==S.tab?"on":"")+'" onclick="show('+i+')">'+t+'</button>'}).join("");[tujuan,materi,match,refleksi][S.tab]();scrollTo(0,0)}
+function nm(){return S.name.trim()||"Manajer"}
+function tujuan(){$("v").innerHTML='<div class="card pop"><h2>Selamat datang di Garuda FC</h2><p>Kamu manajer baru. Rival United (OVR 82) menunggu di Matchday. Kalahkan mereka dengan strategi hitung yang tepat.</p><label for="nm">Nama manajer</label><input type="text" id="nm" value="'+S.name.replace(/"/g,"&quot;")+'" oninput="S.name=this.value" placeholder="Tulis namamu"></div>'+
+'<div class="card"><h3>Tujuan pembelajaran</h3><ul><li>Menghitung nilai faktorial dan menyederhanakan bentuk seperti 7!/5!.</li><li>Membedakan permutasi dan kombinasi dengan bertanya: apakah urutan penting?</li><li>Menyelesaikan soal cerita memakai P(n,r) dan C(n,r).</li></ul></div><button class="btn" onclick="show(1)">Ke papan taktik</button>'}
+function f(n){var x=1;for(var i=2;i<=n;i++)x*=i;return x}
+function prod(a,b){var s=[];for(var i=a;i>=b;i--)s.push(i);return s.join("×")||"1"}
+function materi(){
+ $("v").innerHTML='<div class="card"><h3>Papan taktik</h3><div class="fx">Faktorial: n! = n × (n−1) × … × 1, dan 0! = 1</div><div class="fx">Permutasi: P(n,r) = n!/(n−r)!  (urutan penting)</div><div class="fx">Kombinasi: C(n,r) = n!/(r!·(n−r)!)  (urutan tidak penting)</div><p class="mute">Kata kunci: peringkat, jabatan, penendang pertama dan kedua mengarah ke permutasi. Memilih tim, duet, atau grup mengarah ke kombinasi.</p></div>'+
+ '<div class="card"><h3>Simulator interaktif</h3><div class="seg" style="margin-top:10px">'+["fak","perm","comb"].map(function(m){return '<button id="m_'+m+'" onclick="S.mode=\''+m+'\';sfx(\'click\');upd()">'+T[m]+'</button>'}).join("")+'</div>'+
+ '<label for="n" id="ln"></label><input type="range" id="n" min="1" max="10" oninput="S.n=+this.value;if(S.r>S.n)S.r=S.n;upd()"><div id="rw"><label for="r" id="lr"></label><input type="range" id="r" min="0" max="10" oninput="S.r=Math.min(+this.value,S.n);upd()"></div><div id="so"></div></div>'+
+ '<button class="btn" onclick="show(2)">Mulai Matchday</button>';upd()}
+function upd(){
+ var n=S.n,r=Math.min(S.r,n),m=S.mode,h,v,st;
+ if(m=="fak"){v=f(n);h=n+"! = "+prod(n,1);st=n+" pemain berbaris untuk foto tim. Ada "+v+" urutan berbeda."}
+ else if(m=="perm"){v=f(n)/f(n-r);h="P("+n+","+r+") = "+prod(n,n-r+1);st="Memilih "+r+" dari "+n+" pemain untuk "+r+" peran berbeda. Urutan penting."}
+ else{v=f(n)/(f(r)*f(n-r));h="C("+n+","+r+") = P("+n+","+r+") ÷ "+r+"! = "+(f(n)/f(n-r))+" ÷ "+f(r);st="Memilih "+r+" dari "+n+" pemain untuk satu grup. Urutan tidak penting, jadi permutasi dibagi "+r+"!."}
+ ["fak","perm","comb"].forEach(function(k){$("m_"+k).className=k==m?"on":""});
+ $("n").value=n;$("r").value=r;$("ln").textContent="Jumlah pemain (n): "+n;$("lr").textContent="Dipilih (r): "+r;$("rw").style.display=m=="fak"?"none":"block";
+ $("so").innerHTML='<div class="fx">'+h+'</div><div class="big">'+v.toLocaleString("id-ID")+'</div><p class="mute">'+st+'</p>'}
+function sb(){return '<div id="sbw">'+sbi()+'</div>'}
+function sbi(){return '<div class="sb"><div class="tm">Garuda FC<small>OVR 84 · '+nm()+'</small></div><div class="sc">'+S.me+' – '+S.ai+'</div><div class="tm">Rival United<small>OVR 82</small></div></div><div class="dots">'+Q.map(function(_,i){var r=S.res[i];return '<i class="'+(r?(r.ok?"g":"m"):"")+'"></i>'}).join("")+'</div>'}
+function match(){
+ if(S.qi>=Q.length){var w=S.me>S.ai?"Menang":S.me==S.ai?"Seri":"Kalah";
+  $("v").innerHTML=sb()+'<div class="card pop"><h2>Peluit akhir: '+w+'</h2><p>'+nm()+', kamu menjawab benar '+S.me+' dari '+Q.length+' soal taktik.</p></div><button class="btn" onclick="show(3)">Ke konferensi pers</button> <button class="btn alt" onclick="reset()">Main ulang</button>';return}
+ var q=Q[S.qi];$("v").innerHTML=sb()+'<div class="card"><span class="mute">Menit '+(S.qi*15+15)+" · "+T[q.k]+'</span><h3 style="margin:6px 0 8px;font-style:normal;font-family:Barlow;font-weight:600;font-size:20px">'+q.q+'</h3>'+q.o.map(function(o,i){return '<button class="opt" onclick="pick('+i+')">'+o+'</button>'}).join("")+'<div id="fb"></div></div>'}
+function pick(i){if(S.lock)return;S.lock=true;var q=Q[S.qi],ok=i==q.a;ok?S.me++:S.ai++;S.res.push({k:q.k,ok:ok});sfx(ok?"goal":"miss");
+ document.querySelectorAll(".opt").forEach(function(b,k){b.disabled=true;if(k==q.a)b.classList.add("ok");else if(k==i)b.classList.add("no")});
+ $("sbw").innerHTML=sbi();
+ $("fb").innerHTML='<p class="pop" style="font:700 26px Barlow Condensed;font-style:italic;color:'+(ok?"var(--ac)":"var(--rd)")+'">'+(ok?"GOL! Garuda FC mencetak gol.":"Kebobolan. Rival United mencetak gol.")+'</p><p>'+q.e+'</p><button class="btn" onclick="S.qi++;S.lock=false;match()">Lanjut</button>'}
+function reset(){S.qi=0;S.me=0;S.ai=0;S.res=[];S.lock=false;match()}
+function cnt(k,ok){return S.res.filter(function(r){return r.k==k&&r.ok==ok}).length}
+function refleksi(){
+ var st=Object.keys(T).map(function(k){var c=cnt(k,true),p=c*50;return '<div>'+T[k]+': '+c+'/2 benar ('+p+'%)</div><div class="bar"><b style="width:'+p+'%"></b></div>'}).join("");
+ var fb=!S.res.length?"Kamu belum bermain di tab Matchday. Selesaikan 6 soal taktik untuk membuka analisis penguasaan materi.":S.me>=5?"Luar biasa, "+nm()+". Kamu tajam membedakan kapan urutan penting dan kapan tidak.":S.me>=3?"Performa cukup solid, "+nm()+". Perhatikan lagi kata kunci peringkat dan jabatan (permutasi) versus memilih tim atau duet (kombinasi).":"Jangan menyerah, "+nm()+". Kembali ke papan taktik, coba simulator, lalu ulangi pertandingan.";
+ $("v").innerHTML='<div class="card"><h2>Konferensi pers</h2><div class="fx">Asisten pelatih: '+fb+'</div>'+st+'</div>'+
+ '<div class="card"><h3>Evaluasi diri</h3><label>Seberapa yakin kamu dengan materi ini?</label><div class="seg" id="cf">'+CL.map(function(c,i){return '<button class="'+(S.conf==i+1?"on":"")+'" onclick="S.conf='+(i+1)+';sfx(\'click\');refleksi()">'+(i+1)+'. '+c+'</button>'}).join("")+'</div>'+
+ '<label for="r1">Perbedaan permutasi dan kombinasi menurut saya:</label><textarea id="r1" rows="3" oninput="S.r1=this.value">'+S.r1+'</textarea><label for="r2">Bagian yang masih ingin saya pelajari:</label><textarea id="r2" rows="2" oninput="S.r2=this.value">'+S.r2+'</textarea><p></p><button class="btn" onclick="rep()">Buat laporan refleksi</button><div id="rp"></div></div>'}
+function rep(){sfx("goal");var d=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+ S.rep=["=== LAPORAN REFLEKSI FC 27: TACTICAL MATH ===","Nama manajer   : "+nm(),"Tanggal        : "+d,"Skor Matchday  : Garuda FC "+S.me+" - "+S.ai+" Rival United","","[PENGUASAAN MATERI]","Faktorial      : "+cnt("fak",true)+"/2 benar","Permutasi      : "+cnt("perm",true)+"/2 benar","Kombinasi      : "+cnt("comb",true)+"/2 benar","","[EVALUASI DIRI]","Kepercayaan diri : "+(S.conf?S.conf+"/4 ("+CL[S.conf-1]+")":"(belum dipilih)"),"Permutasi vs kombinasi menurut saya: "+(S.r1.trim()||"(belum diisi)"),"Yang ingin saya pelajari lagi: "+(S.r2.trim()||"(belum diisi)")].join("\n");
+ $("rp").innerHTML='<pre class="pop">'+S.rep.replace(/</g,"&lt;")+'</pre><button class="btn alt" onclick="dl()">Unduh laporan (.txt)</button>'}
+function dl(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([S.rep],{type:"text/plain"}));a.download="laporan-refleksi.txt";a.click()}
+draw();
+</script></body></html>
